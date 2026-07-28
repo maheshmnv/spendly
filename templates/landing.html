@@ -17,7 +17,7 @@
         </p>
         <div class="hero-actions">
             <a href="{{ url_for('register') }}" class="btn-primary">Create free account</a>
-            <a href="#" class="btn-secondary">See how it works</a>
+            <a href="#" class="btn-secondary" id="how-modal-trigger">See how it works</a>
         </div>
     </div>
     <div class="hero-visual">
@@ -69,6 +69,23 @@
         </div>
     </div>
 </section>
+
+<div id="how-modal" class="how-modal" aria-hidden="true" hidden>
+    <div class="how-modal__backdrop" data-how-close></div>
+    <div class="how-modal__dialog" role="dialog" aria-modal="true" aria-label="How Spendly works">
+        <button type="button" class="how-modal__close" aria-label="Close" data-how-close>×</button>
+        <div class="how-modal__video">
+            <iframe
+                id="how-modal__iframe"
+                src=""
+                title="How Spendly works"
+                frameborder="0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen
+                referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        </div>
+    </div>
+</div>
 
 <section class="features">
     <div class="features-inner">
