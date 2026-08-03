@@ -1,6 +1,20 @@
 from flask import Flask, render_template
 
+from database.db import init_db, seed_db
+
 app = Flask(__name__)
+
+
+# ------------------------------------------------------------------ #
+# Database initialization                                            #
+# ------------------------------------------------------------------ #
+
+# Initialize schema and seed demo data on startup so the DB is ready
+# before any route is hit (spec §6). Wrapped in app.app_context() so
+# the helpers see an active Flask app context.
+with app.app_context():
+    init_db()
+    seed_db()
 
 
 # ------------------------------------------------------------------ #
