@@ -1,6 +1,9 @@
-from flask import Flask, render_template
+import sqlite3
 
-from database.db import init_db, seed_db
+from flask import Flask, redirect, render_template, request, url_for
+from werkzeug.security import generate_password_hash
+
+from database.db import get_db, init_db, seed_db
 
 app = Flask(__name__)
 
@@ -26,9 +29,47 @@ def landing():
     return render_template("landing.html")
 
 
-@app.route("/register")
+@app.route("/register", methods=["GET", "POST"])
 def register():
-    return render_template("register.html")
+    if request.method == "GET":
+        return render_template("register.html")
+
+    name = request.form.get("name", "").strip()
+    email = request.form.get("email", "").strip().lower()
+    password = request.form.get("password", "")
+
+    if not name or not email:
+        return render_template(
+            "register.html", error="Name and email are required.",
+            name=name, email=email,
+        )
+    if "@" not in email:
+        return render_template(
+            "register.html", error="Enter a valid email address.",
+            name=name, email=email,
+        )
+    if len(password) < 8:
+        return render_template(
+            "register.html", error="Password must be at least 8 characters.",
+            name=name, email=email,
+        )
+
+    db = get_db()
+    try:
+        db.execute(
+            "INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)",
+            (name, email, generate_password_hash(password)),
+        )
+        db.commit()
+    except sqlite3.IntegrityError:
+        return render_template(
+            "register.html", error="An account with this email already exists.",
+            name=name, email=email,
+        )
+    finally:
+        db.close()
+
+    return redirect(url_for("login"))
 
 
 @app.route("/login")
